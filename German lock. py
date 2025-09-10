@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+# de_clock_matplotlib_12h.py
+# Digital clock with meaningful German words (12-hour cycle) using matplotlib
+
+import matplotlib.pyplot as plt
+import matplotlib.animation as animation
+from datetime import datetime
+
+# German names
+WEEKDAYS_DE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag",
+               "Freitag", "Samstag", "Sonntag"]
+MONTHS_DE = [
+    "Januar", "Februar", "März", "April", "Mai", "Juni",
+    "Juli", "August", "September", "Oktober", "November", "Dezember"
+]
+
+# 12 meaningful German words (with English translations in comments)
+MEANINGFUL_WORDS = [
+    "Liebe",        # Love
+    "Frieden",      # Peace
+    "Verständnis",  # Understanding
+    "Hoffnung",     # Hope
+    "Mut",          # Courage
+    "Dankbarkeit",  # Gratitude
+    "Freundschaft", # Friendship
+    "Achtsamkeit",  # Mindfulness
+    "Mitgefühl",    # Compassion
+    "Gerechtigkeit",# Justice
+    "Vertrauen",    # Trust
+    "Weisheit"      # Wisdom
+]
+
+# Setup plot
+fig, ax = plt.subplots(figsize=(7, 5))
+ax.axis("off")  # Hide axes
+
+time_text = ax.text(0.5, 0.72, "", ha="center", va="center",
+                    fontsize=46, fontweight="bold", color="white")
+date_text = ax.text(0.5, 0.55, "", ha="center", va="center",
+                    fontsize=16, color="lightgray")
+word_text = ax.text(0.5, 0.32, "", ha="center", va="center",
+                    fontsize=26, style="italic", color="#ffd966")
+
+fig.patch.set_facecolor("#121212")  # dark background
+
+# Animation update function
+def update(frame):
+    now = datetime.now()
+    timestr = now.strftime("%I:%M:%S %p")  # 12-hour format
+    weekday = WEEKDAYS_DE[now.weekday()]
+    month = MONTHS_DE[now.month - 1]
+    datestr = f"{weekday}, {now.day}. {month} {now.year}"
+
+    # Update time and date
+    time_text.set_text(timestr)
+    date_text.set_text(datestr)
+
+    # Word changes once per hour, in a 12-hour cycle
+    hour_12 = now.hour % 12  # 0–11
+    word_text.set_text(MEANINGFUL_WORDS[hour_12])
+
+    return time_text, date_text, word_text
+
+# Run animation
+ani = animation.FuncAnimation(fig, update, interval=1000, blit=True)
+plt.show()
